@@ -1,16 +1,24 @@
 import Echo from "laravel-echo";
 import Pusher from "pusher-js";
 
+declare global {
+    interface Window {
+        Pusher: typeof Pusher;
+    }
+}
+
 let echoInstance: Echo<"pusher"> | null = null;
 
-export function getEcho(): Echo<"pusher"> {
+/**
+ * Lazily create the browser-only Echo client.
+ *
+ * Returns `null` during server rendering — callers must guard before using it.
+ */
+export function getEcho(): Echo<"pusher"> | null {
+    if (typeof window === "undefined") return null;
     if (echoInstance) return echoInstance;
 
-    if (typeof window === "undefined") {
-        return null as unknown as Echo<"pusher">;
-    }
-
-    (window as any).Pusher = Pusher;
+    window.Pusher = Pusher;
 
     echoInstance = new Echo<"pusher">({
         broadcaster: "pusher",

@@ -1,4 +1,5 @@
 import axios from "@/lib/axios";
+import { asList } from "@/lib/api";
 import type {
     Itenirary,
     IteneraryDay,
@@ -58,7 +59,7 @@ export async function fetchMyTrips(): Promise<Itenirary[]> {
     const { data } = await axios.get<
         { data: Itenirary[] } | Itenirary[]
     >("/api/v1/itineraries");
-    return Array.isArray(data) ? data : (data.data ?? []);
+    return asList<Itenirary>(data);
 }
 
 export async function fetchRecommendations(

@@ -6,6 +6,7 @@ import FilterSidebar from "../../components/FilterSidebar/FilterSidebar";
 import SearchCard from "../../components/SearchCard/SearchCard";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import type { SearchFilters } from "@/types/filters";
 
 interface SearchPageProps {
     searchParams: Promise<{
@@ -49,7 +50,7 @@ export default function SearchPage({ searchParams }: SearchPageProps) {
     const [events, setEvents] = useState<Event[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
-    const [filters, setFilters] = useState<any>(null);
+    const [filters, setFilters] = useState<SearchFilters | null>(null);
     const router = useRouter();
 
     useEffect(() => {
@@ -99,7 +100,7 @@ export default function SearchPage({ searchParams }: SearchPageProps) {
         }
     };
 
-    const handleApplyFilters = (newFilters: any) => {
+    const handleApplyFilters = (newFilters: SearchFilters) => {
         setFilters(newFilters);
     };
 

@@ -756,10 +756,8 @@ export default function ProfilePage() {
                     {/* Right Column - Sidebar */}
                     <div className={styles.sideColumn}>
                         <ProfileSidebar
-                            name={profile.name}
-                            email={profile.email}
+                            email={isOwnProfile ? profile.email : undefined}
                             bio={profile.bio}
-                            phone={profile.phone}
                             role={
                                 profileUser?.profile?.role ===
                                 "business_owner"

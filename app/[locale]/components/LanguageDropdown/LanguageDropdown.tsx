@@ -30,7 +30,8 @@ export function LanguageDropdown() {
     const locale = useLocale();
     const current = locale as LanguageCode;
 
-    const selected = languages.find((l) => l.code === current)!;
+    const selected =
+        languages.find((l) => l.code === current) ?? languages[0];
 
     return (
         <DropDownMenu

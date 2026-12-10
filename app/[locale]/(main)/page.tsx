@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import axios from "@/lib/axios";
+import { asList } from "@/lib/api";
 import type { Destination } from "@/types/map";
 import { localizeDestination } from "@/lib/localize";
 import { Hero } from "../components/Home/Hero";
@@ -32,8 +33,7 @@ export default function Home() {
             .get("/api/v1/destinations")
             .then(({ data }) => {
                 if (cancelled) return;
-                const list = Array.isArray(data) ? data : (data?.data ?? []);
-                setDestinations(list);
+                setDestinations(asList<DestinationWithFlags>(data));
             })
             .catch(() => {
                 /* Keep the curated fallback cards when the API is offline. */

@@ -1,7 +1,6 @@
 import { AuthUser, Profile } from "./auth";
 import { Media } from "./map";
 
-// ── Like ───────────────────────────────────────────────────
 export interface Like {
     id: number;
     user_id: number;
@@ -10,7 +9,6 @@ export interface Like {
     type: "like" | "dislike";
 }
 
-// ── Comment ────────────────────────────────────────────────
 export interface Comment {
     id: number;
     user_id: number;
@@ -24,7 +22,6 @@ export interface Comment {
     replies?: Comment[];
 }
 
-// ── Post ───────────────────────────────────────────────────
 export interface Post {
     id: number;
     user_id: number;
@@ -49,7 +46,6 @@ export interface Post {
     };
 }
 
-// ── Paginated response ─────────────────────────────────────
 export interface PaginatedResponse<T> {
     data: T[];
     current_page: number;
@@ -58,7 +54,6 @@ export interface PaginatedResponse<T> {
     total: number;
 }
 
-// ── Public profile (from GET /api/v1/users/{id}) ───────────
 export interface PublicProfile extends AuthUser {
     profile: Profile & {
         media: Media[];

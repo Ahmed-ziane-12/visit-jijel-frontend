@@ -136,9 +136,9 @@ function MapViewPopup({
 }) {
     const [activeDayId, setActiveDayId] = useState(days[0]?.id);
     const containerRef = useRef<HTMLDivElement>(null);
-    const mapRef = useRef<any>(null);
-    const markersRef = useRef<any[]>([]);
-    const polylineRef = useRef<any>(null);
+    const mapRef = useRef<import("leaflet").Map | null>(null);
+    const markersRef = useRef<import("leaflet").Marker[]>([]);
+    const polylineRef = useRef<import("leaflet").Polyline | null>(null);
 
     const activeDay = days.find((d) => d.id === activeDayId);
 
@@ -158,7 +158,8 @@ function MapViewPopup({
             const L = (await import("leaflet")).default;
             if (cancelled || !containerRef.current) return;
 
-            delete (L.Icon.Default.prototype as any)._getIconUrl;
+            delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })
+                ._getIconUrl;
             L.Icon.Default.mergeOptions({
                 iconRetinaUrl:
                     "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",

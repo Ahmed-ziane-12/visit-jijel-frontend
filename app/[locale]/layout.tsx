@@ -5,7 +5,6 @@ import "@/app/[locale]/globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeContextProvider } from "@/context/ThemeContext";
 import { ThemeProvider } from "@/providers/ThemeProvider";
-import TravelLines from "./components/TravelLine/TravelLines";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -37,7 +36,6 @@ export default async function RootLayout({
                     <ThemeProvider>
                         <NextIntlClientProvider>
                             <AuthProvider>
-                                {/* <TravelLines /> */}
                                 <div className="wrapper">{children}</div>
                             </AuthProvider>
                         </NextIntlClientProvider>

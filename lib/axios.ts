@@ -1,10 +1,10 @@
 import Axios from 'axios';
+import type { AxiosRequestConfig } from 'axios';
 
-// ---------------------------------------------------------------
+type RetriableRequest = AxiosRequestConfig & { _retry?: boolean };
+
 //  Auth mode
-// ---------------------------------------------------------------
 //  true  → Sanctum SPA session cookies (requires same parent domain)
-// ---------------------------------------------------------------
 const USE_COOKIES = true;
 
 const axios = Axios.create({
@@ -23,7 +23,6 @@ const axios = Axios.create({
     },
 });
 
-// ── Session-expiry handling ─────────────────────────────────
 
 type UnauthorizedHandler = () => void;
 
@@ -34,7 +33,6 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): voi
     unauthorizedHandler = handler;
 }
 
-// ── Interceptors ────────────────────────────────────────────
 
 /**
  * Bootstrap the Sanctum session: fetch the CSRF cookie so subsequent
@@ -51,10 +49,16 @@ axios.interceptors.response.use(
     (response) => response,
     async (error) => {
         // Re-fetch the CSRF cookie once, then retry the original request.
-        if (USE_COOKIES && error.response?.status === 419 && !error.config._retry) {
-            error.config._retry = true;
+        const retriable = error.config as RetriableRequest | undefined;
+        if (
+            USE_COOKIES &&
+            error.response?.status === 419 &&
+            retriable &&
+            !retriable._retry
+        ) {
+            retriable._retry = true;
             await axios.get('/sanctum/csrf-cookie');
-            return axios(error.config);
+            return axios(retriable);
         }
 
         // Session expired → let the auth context sign the user out. Auth

@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import styles from "./explore.module.css";
 import { useEffect, useMemo, useState } from "react";
 import axios from "@/lib/axios";
+import { asList } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import FilterPanel, { FilterState } from "./FilterPanel/FilterPanel";
 
@@ -35,10 +36,10 @@ export default function ExplorePage() {
     useEffect(() => {
         axios
             .get("/api/v1/destinations")
-            .then((res) => setDestinations(res.data));
+            .then((res) => setDestinations(asList<Destination>(res.data)));
         axios
             .get("/api/v1/businesses")
-            .then((res) => setBusinesses(res.data?.data ?? res.data ?? []));
+            .then((res) => setBusinesses(asList<Business>(res.data)));
     }, []);
 
     const filteredDestinations = useMemo(() => {
@@ -49,10 +50,14 @@ export default function ExplorePage() {
                 if (!dest.name.toLowerCase().includes(q)) return false;
             }
 
-            // Type checkboxes (only applied after "Apply Filters")
-            if (activeFilters.types.length > 0) {
-                const t = (dest as any).type || "destination";
-                if (!activeFilters.types.includes(t)) return false;
+            // Type checkboxes (only applied after "Apply Filters").
+            // Every item on this page is a destination, so the filter only
+            // matches when "destination" is selected.
+            if (
+                activeFilters.types.length > 0 &&
+                !activeFilters.types.includes("destination")
+            ) {
+                return false;
             }
 
             // Rating checkboxes (only applied after "Apply Filters")

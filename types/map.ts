@@ -1,4 +1,4 @@
-import { AuthUser, Profile } from "./auth";
+import { AuthUser } from "./auth";
 
 export type LocationCategory =
     | "beach"

@@ -129,7 +129,6 @@ export default function SettingsTab({ email, phone }: SettingsTabProps) {
 
     return (
         <div className={styles.settings}>
-            {/* ── Account ── */}
             <Section
                 icon={<User size={18} />}
                 title={t("settings_account")}
@@ -175,7 +174,6 @@ export default function SettingsTab({ email, phone }: SettingsTabProps) {
                 </Row>
             </Section>
 
-            {/* ── Preferences ── */}
             <Section
                 icon={<Compass size={18} />}
                 title={t("settings_preferences")}
@@ -246,7 +244,6 @@ export default function SettingsTab({ email, phone }: SettingsTabProps) {
                 </Row>
             </Section>
 
-            {/* ── Notifications ── */}
             <Section
                 icon={<Bell size={18} />}
                 title={t("settings_notifications")}
@@ -289,7 +286,6 @@ export default function SettingsTab({ email, phone }: SettingsTabProps) {
                 </Row>
             </Section>
 
-            {/* ── Privacy & Data ── */}
             <Section
                 icon={<Eye size={18} />}
                 title={t("settings_privacy")}
@@ -337,7 +333,6 @@ export default function SettingsTab({ email, phone }: SettingsTabProps) {
                 </Row>
             </Section>
 
-            {/* ── Security ── */}
             <Section
                 icon={<ShieldCheck size={18} />}
                 title={t("settings_security")}

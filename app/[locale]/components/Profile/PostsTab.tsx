@@ -41,6 +41,18 @@ function timeAgo(dateStr: string): string {
     return `${months}mo`;
 }
 
+interface ShareSearchItem {
+    id: number;
+    name: string;
+    description?: string;
+}
+
+interface PostSearchItem {
+    id: number;
+    body: string | null;
+    user?: { name?: string } | null;
+}
+
 function userAvatar(user: {
     profile?: { media?: Media[] };
     name: string;
@@ -51,7 +63,6 @@ function userAvatar(user: {
     return avatar?.secure_url ?? "https://placehold.net/avatar-5.png";
 }
 
-// ── Share Modal ────────────────────────────────────────────
 function ShareModal({
     onClose,
     onShareItem,
@@ -71,10 +82,10 @@ function ShareModal({
         "destination" | "business" | "event"
     >("destination");
     const [searchQuery, setSearchQuery] = useState("");
-    const [results, setResults] = useState<any[]>([]);
+    const [results, setResults] = useState<ShareSearchItem[]>([]);
     const [searching, setSearching] = useState(false);
     const [postSearchQuery, setPostSearchQuery] = useState("");
-    const [postResults, setPostResults] = useState<any[]>([]);
+    const [postResults, setPostResults] = useState<PostSearchItem[]>([]);
     const [searchingPosts, setSearchingPosts] = useState(false);
 
     useEffect(() => {
@@ -206,7 +217,7 @@ function ShareModal({
                                 </div>
                             )}
                             <div className="mt-2 max-h-60 overflow-y-auto">
-                                {results.map((item: any) => (
+                                {results.map((item) => (
                                     <button
                                         key={item.id}
                                         onClick={() => {
@@ -268,7 +279,7 @@ function ShareModal({
                                 </div>
                             )}
                             <div className="mt-2 max-h-60 overflow-y-auto">
-                                {postResults.map((post: any) => (
+                                {postResults.map((post) => (
                                     <button
                                         key={post.id}
                                         onClick={() => {
@@ -317,7 +328,6 @@ function ShareModal({
     );
 }
 
-// ── Shared Item Card ───────────────────────────────────────
 function ShareableCard({
     shareable,
     type,
@@ -389,7 +399,6 @@ function ShareableCard({
     );
 }
 
-// ── Post Card ──────────────────────────────────────────────
 function PostCard({
     post,
     currentUserId,
@@ -767,7 +776,6 @@ function PostCard({
     );
 }
 
-// ── Comment Item ───────────────────────────────────────────
 function CommentItem({
     comment,
     currentUserId,
@@ -902,7 +910,6 @@ function CommentItem({
     );
 }
 
-// ── Main PostsTab ──────────────────────────────────────────
 export default function PostsTab({
     userId,
     isOwnProfile,

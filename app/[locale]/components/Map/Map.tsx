@@ -15,7 +15,6 @@ import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import { localizeDestination } from "@/lib/localize";
 
-// ─── Category configuration ───────────────────────────────────────────────────
 
 const CATEGORY_CONFIG: Record<string, CategoryConfig> = {
     beach: {
@@ -102,7 +101,6 @@ function getCategoryConfig(category: string): CategoryConfig {
     return CATEGORY_CONFIG[category?.toLowerCase()] ?? DEFAULT_CATEGORY;
 }
 
-// ─── Unified pin model (destinations + businesses) ───────────────────────────
 
 interface Pin {
     /** Namespaced key ("d:1" / "b:2") so destination & business ids never collide */
@@ -140,7 +138,6 @@ function businessToDestination(business: Business): Destination {
     };
 }
 
-// ─── SVG Marker factory ───────────────────────────────────────────────────────
 
 function buildMarkerSvg(category: string): string {
     const { color, emoji } = getCategoryConfig(category);
@@ -161,7 +158,6 @@ function buildMarkerSvg(category: string): string {
     </svg>`;
 }
 
-// ─── Hover Preview ────────────────────────────────────────────────────────────
 
 interface PreviewState {
     destination: Destination;
@@ -296,7 +292,6 @@ function HoverPreview({ destination, x, y }: PreviewState) {
     );
 }
 
-// ─── Legend ───────────────────────────────────────────────────────────────────
 
 function Legend({ categories }: { categories: string[] }) {
     const t = useTranslations("map");
@@ -322,7 +317,6 @@ function Legend({ categories }: { categories: string[] }) {
     );
 }
 
-// ─── Main Map Component ───────────────────────────────────────────────────────
 
 interface MapComponentProps {
     destinations: Destination[];
@@ -345,11 +339,10 @@ export default function Map({
 }: MapComponentProps) {
     const t = useTranslations("map");
     const containerRef = useRef<HTMLDivElement>(null);
-    const mapRef = useRef<any>(null);
-    // Fix: Initialize Map with empty array
-    const markersRef = useRef<globalThis.Map<string | number, any>>(
-        new globalThis.Map(),
-    );
+    const mapRef = useRef<import("leaflet").Map | null>(null);
+    const markersRef = useRef<
+        globalThis.Map<string | number, import("leaflet").Marker>
+    >(new globalThis.Map());
     const [preview, setPreview] = useState<PreviewState | null>(null);
     const [isLoaded, setIsLoaded] = useState(false);
 
@@ -446,8 +439,8 @@ export default function Map({
             if (cancelled || !containerRef.current) return;
 
             // Fix default icon paths broken by webpack
-            // @ts-ignore
-            delete L.Icon.Default.prototype._getIconUrl;
+            delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })
+                ._getIconUrl;
             L.Icon.Default.mergeOptions({
                 iconRetinaUrl:
                     "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
@@ -485,11 +478,10 @@ export default function Map({
     useEffect(() => {
         if (!isLoaded || !mapRef.current) return;
 
-        let L: any;
-
         async function syncMarkers() {
-            L = (await import("leaflet")).default;
+            const L = (await import("leaflet")).default;
             const map = mapRef.current;
+            if (!map) return;
             const existingIds = new Set(markersRef.current.keys());
 
             for (const pin of pins) {
@@ -511,7 +503,7 @@ export default function Map({
                     icon,
                 }).addTo(map);
 
-                marker.on("mouseover", (e: any) => {
+                marker.on("mouseover", (e: import("leaflet").LeafletMouseEvent) => {
                     const point = map.latLngToContainerPoint(e.latlng);
                     showPreview(pin.destination, point);
                 });

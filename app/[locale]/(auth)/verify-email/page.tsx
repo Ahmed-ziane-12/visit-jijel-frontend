@@ -212,7 +212,9 @@ export default function VerifyEmailPage() {
             )}
 
             <p className={styles.note}>
-                {t.rich("need_help", { link: (chunks) => <Link href="/contact">{chunks}</Link> })}
+                {t.rich("need_help", {
+                    link: (chunks) => <span>{chunks}</span>,
+                })}
             </p>
         </div>
     );

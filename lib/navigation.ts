@@ -1,10 +1,9 @@
-import { createNavigation } from 'next-intl/navigation';
-import { defineRouting } from 'next-intl/routing';
-
-export const routing = defineRouting({
-    locales: ['en', 'ar', 'fr'], // your locales
-    defaultLocale: 'en',
-    localePrefix: 'as-needed',
-});
-
-export const { Link, redirect, usePathname, useRouter } = createNavigation(routing);
+// Compatibility re-export. The single source of truth for locales and routing
+// lives in `i18n/routing.ts` + `i18n/navigation.ts`; do not redefine it here.
+export {
+    Link,
+    redirect,
+    usePathname,
+    useRouter,
+    getPathname,
+} from "@/i18n/navigation";

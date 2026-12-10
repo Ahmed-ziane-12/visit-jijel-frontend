@@ -13,6 +13,11 @@ const backendPaths = ['/api', '/sanctum', '/admin'];
 // and the session cookie is ignored on hard reloads. Inject the app's own
 // Origin so the session is restored. Every other route keeps the next-intl
 // locale middleware.
+//
+// Security note: because this makes every proxied request look same-origin to
+// Laravel, session security rests entirely on the XSRF token. Keep Sanctum's
+// CSRF middleware enabled for the api group; removing it would turn this into
+// a CSRF hole rather than a convenience.
 export function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 

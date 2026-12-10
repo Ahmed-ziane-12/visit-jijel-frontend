@@ -30,9 +30,7 @@ type AuthContextValue = AuthState & AuthActions;
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// ─────────────────────────────────────────────────────────────
 //  Provider
-// ─────────────────────────────────────────────────────────────
 export function AuthProvider({ children }: { children: ReactNode }) {
     const router = useRouter();
 
@@ -77,7 +75,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .then(refreshUser);
     }, [refreshUser]);
 
-    // ── Login ─────────────────────────────────────────────────
     const login = useCallback(async (credentials: LoginCredentials): Promise<LoginResponse> => {
         const { data } = await axios.post<LoginResponse>('/api/v1/login', credentials);
 
@@ -86,7 +83,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return data;
     }, []);
 
-    // ── Admin Login ───────────────────────────────────────────
     const adminLogin = useCallback(async (credentials: LoginCredentials): Promise<AdminLoginResponse> => {
         const { data } = await axios.post<AdminLoginResponse>('/admin/v1/login', credentials);
 
@@ -95,7 +91,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return data;
     }, []);
 
-    // ── Register ──────────────────────────────────────────────
     const register = useCallback(
         async (credentials: RegisterCredentials): Promise<RegisterResponse> => {
             const { data } = await axios.post<RegisterResponse>('/api/v1/register', credentials);
@@ -111,7 +106,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         [],
     );
 
-    // ── Logout ────────────────────────────────────────────────
     const logout = useCallback(async (): Promise<void> => {
         try {
             await axios.post('/api/v1/logout');
@@ -137,9 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-// ─────────────────────────────────────────────────────────────
 //  Hook
-// ─────────────────────────────────────────────────────────────
 export function useAuth(): AuthContextValue {
     const context = useContext(AuthContext);
     if (!context) {

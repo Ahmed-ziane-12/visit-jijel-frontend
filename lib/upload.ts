@@ -39,12 +39,10 @@ export async function uploadToCloudinary({
         throw new Error(`Unsupported media model type: ${modelType}`);
     }
 
-    // Step 1 — get signature from Laravel
     const { data: sig } = await axios.post<CloudinarySignature>('/api/v1/media/signature', {
         folder,
     });
 
-    // Step 2 — upload directly to Cloudinary
     const formData = new FormData();
     formData.append('file', file);
     formData.append('api_key', sig.api_key);
@@ -57,9 +55,22 @@ export async function uploadToCloudinary({
         { method: 'POST', body: formData },
     );
 
+    // Cloudinary answers with JSON even on failure; bail out before the
+    // result is forwarded to Laravel so we never register a bogus/empty asset.
+    if (!cloudinaryRes.ok) {
+        const detail = await cloudinaryRes.json().catch(() => null);
+        throw new Error(
+            detail?.error?.message ??
+                `Cloudinary upload failed (${cloudinaryRes.status})`,
+        );
+    }
+
     const cloudinaryData = await cloudinaryRes.json();
 
-    // Step 3 — tell Laravel to store the result
+    if (!cloudinaryData?.public_id || !cloudinaryData?.secure_url) {
+        throw new Error('Cloudinary returned an incomplete upload result');
+    }
+
     const { data: media } = await axios.post('/api/v1/media/store', {
         model_type: modelType,
         model_id: modelId,

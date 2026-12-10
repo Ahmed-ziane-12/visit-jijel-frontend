@@ -4,14 +4,15 @@ import { useState } from "react";
 import { Chevron, DayPicker } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import { useTranslations } from "next-intl";
+import type { SearchFilters } from "@/types/filters";
 
 interface FilterSidebarProps {
-    onApplyFilters: (filters: any) => void;
+    onApplyFilters: (filters: SearchFilters) => void;
 }
 
 export default function FilterSidebar({ onApplyFilters }: FilterSidebarProps) {
     const t = useTranslations("filter");
-    const [filters, setFilters] = useState({
+    const [filters, setFilters] = useState<SearchFilters>({
         types: {
             destinations: true,
             businesses: true,
@@ -167,7 +168,14 @@ export default function FilterSidebar({ onApplyFilters }: FilterSidebarProps) {
                                     />
                                 ),
                             }}
-                            selected={filters.dateRange}
+                            selected={
+                                filters.dateRange.from
+                                    ? {
+                                          from: filters.dateRange.from,
+                                          to: filters.dateRange.to,
+                                      }
+                                    : undefined
+                            }
                             onSelect={(range) =>
                                 setFilters({
                                     ...filters,

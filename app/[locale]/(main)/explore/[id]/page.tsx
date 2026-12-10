@@ -33,7 +33,6 @@ export default function ExplorePage() {
     const { id } = useParams<{ id: string }>();
     const t = useTranslations("destination");
     const locale = useLocale();
-    const commonT = useTranslations("common");
     const [destination, setDestination] = useState<Destination | null>(null);
     const [loading, setLoading] = useState(true);
     const [feedbackOpen, setfeedbackOpen] = useState(false);
@@ -41,12 +40,6 @@ export default function ExplorePage() {
     const [feedbackTheme, setfeedbackTheme] = useState<"success" | "warning">(
         "success",
     );
-    const [pendingReview, setPendingReview] = useState<{
-        rating: number;
-        body: string;
-    } | null>(null);
-    const [oldReviewId, setOldReviewId] = useState<number | null>(null);
-    const [isDeletingOldReview, setIsDeletingOldReview] = useState(false);
     const { user, isAuthenticated } = useAuth();
     const [showcaseOpen, setShowcaseOpen] = useState(false);
     const [showcaseIndex, setShowcaseIndex] = useState(0);
@@ -171,28 +164,15 @@ export default function ExplorePage() {
                     validationMessage &&
                     validationMessage.includes("already reviewed")
                 ) {
-                    // Store the pending review data
-                    setPendingReview({ rating, body });
                     setfeedbackTheme("warning");
                     setfeedback(validationMessage);
                     setfeedbackOpen(true);
-
-                    // Find the existing review from destination.reviews
-                    if (destination.reviews && user) {
-                        const existingReview = destination.reviews.find(
-                            (review) => review.user?.id === user.id,
-                        );
-                        if (existingReview) {
-                            setOldReviewId(existingReview.id);
-                        }
-                    }
                 } else {
                     // Handle other validation errors
                     console.error(
                         "Validation error:",
                         err.response?.data?.errors,
                     );
-                    // You can show a toast or alert here
                     alert(validationMessage || t("review_validation_error"));
                 }
             } else {
@@ -202,72 +182,10 @@ export default function ExplorePage() {
         }
     };
 
-    const deleteOldReviewAndSubmitNew = async () => {
-        console.log("Done");
-
-        // if (!oldReviewId || !pendingReview || !destination) return;
-
-        // setIsDeletingOldReview(true);
-
-        // try {
-        //     // Delete old review
-        //     await axios.delete(`/api/v1/reviews/${oldReviewId}`);
-
-        //     // Submit new review
-        //     await axios.post("/api/v1/reviews", {
-        //         destination_id: destination.id,
-        //         rating: pendingReview.rating,
-        //         body: pendingReview.body,
-        //     });
-
-        //     // Refresh destination data
-        //     const res = await axios.get(`/api/v1/destinations/${id}`);
-        //     setDestination(res.data);
-
-        //     // Close dialog and clear state
-        //     setfeedbackOpen(false);
-        //     setPendingReview(null);
-        //     setOldReviewId(null);
-
-        //     // Show success message (optional)
-        //     // alert("Review updated successfully!");
-        // } catch (error) {
-        //     console.error("Error updating review:", error);
-        //     alert("Failed to update review. Please try again.");
-        // } finally {
-        //     setIsDeletingOldReview(false);
-        // }
-    };
-
     const closeErrorDialog = () => {
         setfeedbackOpen(false);
-        setPendingReview(null);
         setfeedback("");
-        setOldReviewId(null);
     };
-
-    // const handleUpload = async () => {
-    //     if (!file) return;
-    //     if (!destination) return;
-
-    //     setLoading(true);
-
-    //     try {
-    //         const media = await uploadToCloudinary({
-    //             file,
-    //             modelType: "destination",
-    //             modelId: destination.id,
-    //             collection: "gallery",
-    //             isCover: true,
-    //         });
-
-    //         setImageUrl(media.secure_url);
-    //     } catch (err) {
-    //         console.error("Upload failed:", err);
-    //     } finally {
-    //         setLoading(false);
-    //     }
-    // };
 
     if (!loading && !destination) {
         notFound();
@@ -287,7 +205,6 @@ export default function ExplorePage() {
                 message={feedback}
                 confirmLabel={t("review_confirm")}
                 cancelLabel={t("review_cancel")}
-                loading={isDeletingOldReview}
                 onConfirm={closeErrorDialog}
                 onCancel={closeErrorDialog}
             />
@@ -447,10 +364,6 @@ export default function ExplorePage() {
                                         destination ? [destination] : []
                                     }
                                     zoom={13}
-                                    onDestinationClick={(dest) => {
-                                        // Optional: handle click if needed
-                                        console.log("Clicked:", dest.name);
-                                    }}
                                 />
                             </div>
                             <div className={styles.additional}>

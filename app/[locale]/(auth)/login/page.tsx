@@ -213,9 +213,6 @@ export default function LoginForm() {
                         </span>
                     </label>
 
-                    <div className={styles.forgot}>
-                        <Link href="/forgot-password">{t("forgot")}</Link>
-                    </div>
                 </div>
                 {form.remember && (
                     <p className={styles.rememberNote}>{t("stay_signedin")}</p>

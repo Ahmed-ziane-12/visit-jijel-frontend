@@ -1,21 +1,21 @@
 "use client";
 
 import {
-    User,
     Mail,
     Briefcase,
     CalendarDays,
     MapPin,
     FileText,
-    Image as ImageIcon,
 } from "lucide-react";
 import { Media } from "@/types/map";
 
 interface ProfileSidebarProps {
-    name: string;
-    email: string;
+    /**
+     * Only provided for the signed-in user's own profile. Voluntarily omit it
+     * when viewing someone else so their address is never rendered.
+     */
+    email?: string;
     bio?: string;
-    phone?: string;
     role?: string;
     city?: string;
     joinDate?: string;
@@ -25,10 +25,8 @@ interface ProfileSidebarProps {
 }
 
 export default function ProfileSidebar({
-    name,
     email,
     bio,
-    phone,
     role,
     city,
     joinDate,
@@ -59,13 +57,15 @@ export default function ProfileSidebar({
                             <span>{role}</span>
                         </div>
                     )}
-                    <div className="flex items-center gap-3 text-sm">
-                        <Mail
-                            size={18}
-                            className="shrink-0 text-[var(--light-fg)]"
-                        />
-                        <span className="truncate">{email}</span>
-                    </div>
+                    {email && (
+                        <div className="flex items-center gap-3 text-sm">
+                            <Mail
+                                size={18}
+                                className="shrink-0 text-[var(--light-fg)]"
+                            />
+                            <span className="truncate">{email}</span>
+                        </div>
+                    )}
                     {city && (
                         <div className="flex items-center gap-3 text-sm">
                             <MapPin

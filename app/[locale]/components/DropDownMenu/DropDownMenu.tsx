@@ -2,7 +2,6 @@
 import { useState, useRef, useEffect, ReactNode } from 'react';
 import styles from './DropDownMenu.module.css';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
 
 export type MenuItemVariant = 'default' | 'danger' | 'warning' | 'success';
 
@@ -38,7 +37,6 @@ export interface DropDownMenuProps {
     minWidth?: number;
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
 
 export function DropDownMenu({
     trigger,

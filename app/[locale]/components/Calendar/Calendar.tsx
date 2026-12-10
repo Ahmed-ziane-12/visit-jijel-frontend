@@ -7,7 +7,13 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import listPlugin from "@fullcalendar/list";
 import multiMonthPlugin from "@fullcalendar/multimonth";
-import { EventClickArg, DateSelectArg, EventInput } from "@fullcalendar/core";
+import {
+    EventClickArg,
+    EventDropArg,
+    DateSelectArg,
+    EventInput,
+} from "@fullcalendar/core";
+import type { EventResizeDoneArg } from "@fullcalendar/interaction";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     X,
@@ -120,8 +126,9 @@ export default function Calendar({
         }
     };
 
-    const handleEventDrop = (dropInfo: any) => {
+    const handleEventDrop = (dropInfo: EventDropArg) => {
         if (dropInfo.event.extendedProps.locked) return;
+        if (!dropInfo.event.start) return;
 
         const updatedEvent: CalendarEvent = {
             id: dropInfo.event.id,
@@ -139,8 +146,9 @@ export default function Calendar({
         }
     };
 
-    const handleEventResize = (resizeInfo: any) => {
+    const handleEventResize = (resizeInfo: EventResizeDoneArg) => {
         if (resizeInfo.event.extendedProps.locked) return;
+        if (!resizeInfo.event.start) return;
 
         const updatedEvent: CalendarEvent = {
             id: resizeInfo.event.id,

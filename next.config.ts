@@ -2,9 +2,35 @@ import { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import path from "path";
 
+// Baseline hardening. A full Content-Security-Policy is intentionally deferred:
+// it needs nonce plumbing through next-intl and allow-listing the Leaflet CDN,
+// Cloudinary, Pusher websockets and OSM tiles.
+const securityHeaders = [
+    { key: "X-Content-Type-Options", value: "nosniff" },
+    { key: "X-Frame-Options", value: "SAMEORIGIN" },
+    {
+        key: "Referrer-Policy",
+        value: "strict-origin-when-cross-origin",
+    },
+    {
+        key: "Permissions-Policy",
+        value: "camera=(), microphone=(), geolocation=(self), browsing-topics=()",
+    },
+    { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+];
+
+if (process.env.NODE_ENV === "production") {
+    securityHeaders.push({
+        key: "Strict-Transport-Security",
+        value: "max-age=63072000; includeSubDomains; preload",
+    });
+}
+
 const nextConfig: NextConfig = {
+    poweredByHeader: false,
     turbopack: {
-        root: path.join(__dirname, "."), // Points to parent directory (Memoire 2026)
+        // Turbopack treats this directory as the workspace root.
+        root: path.join(__dirname, "."),
     },
     images: {
         remotePatterns: [
@@ -21,6 +47,14 @@ const nextConfig: NextConfig = {
                 hostname: "res.cloudinary.com",
             },
         ],
+    },
+    async headers() {
+        return [
+            {
+                source: "/:path*",
+                headers: securityHeaders,
+            },
+        ];
     },
     async rewrites() {
         // Proxy backend traffic to the Laravel API on Render. The browser only
